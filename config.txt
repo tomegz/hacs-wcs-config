@@ -1,0 +1,29 @@
+sensor.gabaryty_nastepny_odbior
+
+{% set upcoming = state_attr('sensor.odpady', 'upcoming') %}
+{% set bio_dates = upcoming | selectattr('type', 'equalto', 'Gabaryty') | map(attribute='date') | list %}
+{{ bio_dates | sort | first }}
+
+sensor.liscie_nastepny_odbior
+
+{% set upcoming = state_attr('sensor.odpady', 'upcoming') %}
+{% set bio_dates = upcoming | selectattr('type', 'equalto', 'Liście') | map(attribute='date') | list %}
+{{ bio_dates | sort | first }}
+
+sensor.odpady_bio_nastepny_odbior
+
+{% set upcoming = state_attr('sensor.odpady', 'upcoming') %}
+{% set bio_dates = upcoming | selectattr('type', 'equalto', 'BIO') | map(attribute='date') | list %}
+{{ bio_dates | sort | first }}
+
+sensor.odpady_segregowane_nastepny_odbior
+
+{% set upcoming = state_attr('sensor.odpady', 'upcoming') %}
+{% set bio_dates = upcoming | selectattr('type', 'equalto', 'Odpady segregowane') | map(attribute='date') | list %}
+{{ bio_dates | sort | first }}
+
+sensor.odpady_zmieszane_nastepny_odbior
+
+{% set upcoming = state_attr('sensor.odpady', 'upcoming') %}
+{% set bio_dates = upcoming | selectattr('type', 'equalto', 'Odpady zmieszane') | map(attribute='date') | list %}
+{{ bio_dates | sort | first }}

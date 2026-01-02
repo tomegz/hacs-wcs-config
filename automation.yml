@@ -1,0 +1,36 @@
+alias: Przypomnienie - Wystaw odpady jutro
+triggers:
+  - trigger: time
+    at: "12:00:00"
+  - at: "18:00:00"
+    trigger: time
+actions:
+  - variables:
+      sensors:
+        - sensor.odpady_zmieszane_nastepny_odbior
+        - sensor.odpady_segregowane_nastepny_odbior
+        - sensor.odpady_bio_nastepny_odbior
+        - sensor.liscie_nastepny_odbior
+        - sensor.gabaryty_nastepny_odbior
+      nazwy:
+        sensor.odpady_zmieszane_nastepny_odbior: odpady zmieszane 🗑️
+        sensor.odpady_segregowane_nastepny_odbior: odpady segregowane ♻️
+        sensor.odpady_bio_nastepny_odbior: BIO 🌿
+        sensor.liscie_nastepny_odbior: liście 🍂
+        sensor.gabaryty_nastepny_odbior: gabaryty 🛋️
+  - variables:
+      jutro: "{{ (now() + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+      do_odbioru: |
+        {% set ns = namespace(lista=[]) %} {% for s in sensors %}
+          {% if states(s) | trim == jutro | trim %}
+            {% set ns.lista = ns.lista + [nazwy[s]] %}
+          {% endif %}
+        {% endfor %} {{ ns.lista | join(', ') }}
+  - condition: template
+    value_template: "{{ do_odbioru | length > 0 }}"
+  - action: notify.notify
+    metadata: {}
+    data:
+      title: Wystaw odpady!
+      message: "📅 Jutro odbiór: {{ do_odbioru }}"
+mode: single
